@@ -10,35 +10,44 @@
 body{
  margin:0;min-height:100vh;padding:25px 15px;
  color:white;font-family:Arial,sans-serif;
- background:linear-gradient(rgba(3,10,18,.55),rgba(3,10,18,.78)),url("background.jpg") center/cover fixed;
+ background:
+ linear-gradient(rgba(3,10,18,.55),rgba(3,10,18,.78)),
+ url("background.jpg") center/cover fixed;
  background-color:#080d14;
 }
 header{text-align:center;margin:35px 0}
-h1{font-size:32px;letter-spacing:5px;color:#d9f5ff;text-shadow:0 0 12px #38bdf8}
+h1{
+ font-size:32px;letter-spacing:5px;
+ color:#d9f5ff;
+ text-shadow:0 0 12px #38bdf8,0 0 25px #38bdf8;
+}
 header p{color:#c0dce9;letter-spacing:3px;font-size:11px}
 .container{max-width:850px;margin:auto}
 .tier{
- display:flex;align-items:center;gap:15px;
+ display:flex;align-items:center;gap:16px;
  margin:13px 0;padding:19px;
  border:1px solid rgba(125,211,252,.45);
- border-radius:12px;background:rgba(3,12,22,.82);
+ border-radius:12px;
+ background:rgba(3,12,22,.82);
  backdrop-filter:blur(12px);
  box-shadow:0 0 14px rgba(56,189,248,.16);
 }
-.rank{width:55px;font-size:25px;font-weight:bold;color:#a5e9ff}
-.members{flex:1;font-size:14px;display:flex;flex-wrap:wrap;gap:8px}
-.member{background:#163047;border:1px solid #38bdf8;padding:7px 11px;border-radius:7px}
-.count{font-size:11px;color:#91b6c8;margin-top:8px;width:100%}
-.panel{max-width:850px;margin:25px auto;padding:18px;background:rgba(3,12,22,.88);border:1px solid #38bdf8;border-radius:12px}
-input,select,button{padding:12px;border-radius:7px;border:1px solid #398eb5;background:#101e2b;color:white;margin:4px}
-input{width:42%}
-button{cursor:pointer;background:#16486a}
-button:hover{background:#2379a8}
-.delete{background:#713c48}
-footer{text-align:center;margin:35px;color:#a4c9db;font-size:11px}
+.rank{
+ width:55px;font-size:25px;font-weight:bold;
+ color:#a5e9ff;text-shadow:0 0 12px #38bdf8;
+}
+.members{flex:1;display:flex;flex-wrap:wrap;gap:8px}
+.member{
+ background:rgba(56,189,248,.13);
+ border:1px solid rgba(125,211,252,.4);
+ padding:8px 12px;border-radius:7px;font-size:14px;
+}
+.count{width:100%;font-size:11px;color:#91b6c8;margin-top:5px}
+footer{text-align:center;margin:40px;color:#a4c9db;font-size:11px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>SEORIN FRIENDS</h1>
 <p>SEORIN FRIENDS TIER</p>
@@ -46,75 +55,39 @@ footer{text-align:center;margin:35px;color:#a4c9db;font-size:11px}
 
 <div class="container" id="tiers"></div>
 
-<div class="panel">
-<h3>MEMBER MANAGEMENT</h3>
-<input id="name" placeholder="멤버 이름">
-<select id="rank">
-<option>S+</option><option>S</option><option>A+</option>
-<option>A</option><option>B+</option><option>B</option>
-<option>C</option><option>D</option>
-</select>
-<button onclick="addMember()">멤버 추가</button>
-<p style="font-size:12px;color:#91b6c8">멤버 이름을 입력하고 등급을 선택해 추가하세요.</p>
-<div id="manage"></div>
-</div>
-
 <footer>SEORIN FRIENDS</footer>
 
 <script>
-const ranks=["S+","S","A+","A","B+","B","C","D"];
-let members=JSON.parse(localStorage.getItem("seorinMembers")||"[]");
+const data=[
+ {rank:"S+",members:["블랙","임유한","아렌","윈터"]},
+ {rank:"S",members:["이트","하빵","휴먼"]},
+ {rank:"A+",members:["하율","유림","몽이"]},
+ {rank:"A",members:["센멸","천경","덴마","요시","녹스"]},
+ {rank:"B+",members:["하라","마이클잭슨","서고"]},
+ {rank:"B",members:["챠니","호시노"]},
+ {rank:"C",members:[]},
+ {rank:"D",members:[]}
+];
 
-function save(){
- localStorage.setItem("seorinMembers",JSON.stringify(members));
- render();
+function safe(text){
+ return text.replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
-function addMember(){
- const name=document.getElementById("name").value.trim();
- const rank=document.getElementById("rank").value;
- if(!name){alert("멤버 이름을 입력해 주세요.");return;}
- members.push({name,rank});
- document.getElementById("name").value="";
- save();
-}
-
-function removeMember(index){
- members.splice(index,1);
- save();
-}
-
-function changeRank(index,value){
- members[index].rank=value;
- save();
-}
-
-function render(){
- document.getElementById("tiers").innerHTML=ranks.map(rank=>{
- const list=members.filter(m=>m.rank===rank);
- return `<div class="tier">
- <div class="rank">${rank}</div>
+document.getElementById("tiers").innerHTML=data.map(t=>`
+<div class="tier">
+ <div class="rank">${t.rank}</div>
  <div class="members">
- ${list.length?list.map(m=>`<span class="member">${escapeHTML(m.name)}</span>`).join(""):"등록된 멤버 없음"}
- <div class="count">${list.length} MEMBERS</div>
- </div></div>`;
- }).join("");
-
- document.getElementById("manage").innerHTML=members.map((m,i)=>`
- <div style="padding:8px;border-bottom:1px solid #29445a">
- ${escapeHTML(m.name)}
- <select onchange="changeRank(${i},this.value)">
- ${ranks.map(r=>`<option ${r===m.rank?"selected":""}>${r}</option>`).join("")}
- </select>
- <button class="delete" onclick="removeMember(${i})">삭제</button>
- </div>`).join("");
-}
-
-function escapeHTML(value){
- return value.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-render();
+ ${t.members.length
+ ?t.members.map(name=>`<span class="member">${safe(name)}</span>`).join("")
+ :"등록된 멤버 없음"}
+ <div class="count">${t.members.length} MEMBERS</div>
+ </div>
+</div>
+`).join("");
 </script>
+
 </body>
 </html>
